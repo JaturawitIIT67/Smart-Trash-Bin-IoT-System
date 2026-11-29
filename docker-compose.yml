@@ -12,10 +12,19 @@ services:
   mqtt:
     image: eclipse-mosquitto:2
     restart: unless-stopped
+    environment:
+      - MQTT_USERNAME=${MQTT_USERNAME:?ต้องตั้ง MQTT_USERNAME ใน .env}
+      - MQTT_PASSWORD=${MQTT_PASSWORD:?ต้องตั้ง MQTT_PASSWORD ใน .env}
+    # สร้างไฟล์ password จาก .env ทุกครั้งที่ start แล้วค่อยเปิด broker
+    command: >
+      sh -c 'mosquitto_passwd -c -b /mosquitto/data/passwd "$$MQTT_USERNAME" "$$MQTT_PASSWORD" &&
+             chown mosquitto:mosquitto /mosquitto/data/passwd &&
+             chmod 0700 /mosquitto/data/passwd &&
+             exec mosquitto -c /mosquitto/config/mosquitto.conf'
     ports:
       - "1883:1883"
     volumes:
-      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mqtt/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
 
   # ---------------------------------------------------------------
   # MongoDB: เก็บประวัติเซนเซอร์และค่าคอนฟิก Threshold
@@ -41,6 +50,8 @@ services:
     environment:
       - MQTT_BROKER=${MQTT_BROKER}
       - MQTT_PORT=${MQTT_PORT}
+      - MQTT_USERNAME=${MQTT_USERNAME}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
       - MQTT_TOPIC=${MQTT_TOPIC}
       - MONGO_URL=${MONGO_URL}
       - MONGO_DB_NAME=${MONGO_DB_NAME}
@@ -55,9 +66,8 @@ services:
     ports:
       # Map พอร์ต 8081 บน Host เข้าพอร์ต 8000 ใน Container
       - "8081:8000"
-    volumes:
-      - ./backend/static:/app/static
-      - ./backend/app.py:/app/app.py
+    # หมายเหตุ: ไม่ mount source code ทับเข้า container แล้ว เพื่อให้ container
+    # รันโค้ดชุดที่ build ไว้จริง ถ้าแก้โค้ดให้สั่ง docker compose up -d --build ใหม่
     depends_on:
       - mongodb
       - mqtt
@@ -66,6 +76,8 @@ services:
     environment:
       - MQTT_BROKER=${MQTT_BROKER}
       - MQTT_PORT=${MQTT_PORT}
+      - MQTT_USERNAME=${MQTT_USERNAME}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
       - MQTT_CONFIG_TOPIC_PREFIX=${MQTT_CONFIG_TOPIC_PREFIX}
       - MONGO_URL=${MONGO_URL}
       - MONGO_DB_NAME=${MONGO_DB_NAME}

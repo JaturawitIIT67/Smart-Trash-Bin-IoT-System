@@ -29,6 +29,8 @@ from pymongo.errors import PyMongoError
 # การใช้ "or" จะช่วยดักกรณีค่าว่าง (falsy) ให้ไปใช้ default แทนโดยอัตโนมัติ
 MQTT_BROKER = os.environ.get("MQTT_BROKER") or "host.docker.internal"
 MQTT_PORT = int(os.environ.get("MQTT_PORT") or "1883")
+MQTT_USERNAME = os.environ.get("MQTT_USERNAME") or None
+MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD") or None
 MQTT_TOPIC = os.environ.get("MQTT_TOPIC") or "smartbin/+/data"
 
 MONGO_URL = os.environ.get("MONGO_URL") or "mongodb://mongodb:27017"
@@ -165,6 +167,8 @@ def main():
     ))
 
     mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    if MQTT_USERNAME:
+        mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
     mqtt_client.on_connect = on_connect
     mqtt_client.on_disconnect = on_disconnect
     mqtt_client.on_message = on_message

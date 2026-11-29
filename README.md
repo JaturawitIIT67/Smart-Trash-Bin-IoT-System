@@ -173,7 +173,8 @@ smart_bin/
 │   └── api-design.md           # เอกสารการออกแบบ RESTful Web API
 │
 ├── esp8266/                    # เฟิร์มแวร์สำหรับบอร์ด ESP8266 NodeMCU
-│   ├── config.h                # WiFi SSID, Pass, MQTT IP, Pinout Defines
+│   ├── config.h                # MQTT IP, Topics, ค่าคงที่ต่างๆ
+│   ├── secrets.example.h       # ตัวอย่าง WiFi / MQTT login (copy เป็น secrets.h)
 │   └── esp8266.ino             # Source Code หลักสำหรับ Arduino IDE
 │
 ├── mqtt/                       # MQTT Broker Service (Mosquitto)
@@ -239,10 +240,16 @@ smart_bin/
 * ตรวจสอบว่าพอร์ต `1883` (MQTT) และ `8081` (Web Dashboard) ยังไม่มีโปรแกรมอื่นใช้งาน
 
 #### ขั้นตอนการติดตั้ง:
-1. ตรวจสอบไฟล์ `.env` ที่โฟลเดอร์หลัก (Root) ของโปรเจกต์:
+1. สร้างไฟล์ `.env` จากไฟล์ตัวอย่าง แล้ว**เปลี่ยน `MQTT_PASSWORD` เป็นรหัสของตัวเอง** (ไฟล์ `.env` จะไม่ถูก commit ขึ้น git):
+   ```bash
+   cp .env.example .env
+   ```
+   ค่าในไฟล์จะมีหน้าตาประมาณนี้:
    ```ini
    MQTT_BROKER=mqtt
    MQTT_PORT=1883
+   MQTT_USERNAME=smartbin
+   MQTT_PASSWORD=CHANGE_ME
    MQTT_TOPIC=smartbin/+/data
    MQTT_CONFIG_TOPIC_PREFIX=smartbin
    MONGO_URL=mongodb://mongodb:27017
@@ -275,13 +282,18 @@ smart_bin/
 3. `PubSubClient` (โดย Nick O'Leary)
 4. ติดตั้ง ESP8266 Board Package ผ่าน Board Manager: URL `http://arduino.esp8266.com/stable/package_esp8266com_index.json`
 
-#### 2) ปรับแต่งการเชื่อมต่อใน `esp8266/config.h`
-เปิดไฟล์ `esp8266/config.h` แก้ไขชื่อ WiFi และ IP ของเครื่อง Server:
+#### 2) ตั้งค่าข้อมูลลับใน `esp8266/secrets.h`
+copy `esp8266/secrets.example.h` เป็น `esp8266/secrets.h` แล้วแก้ค่าจริง (ไฟล์นี้อยู่ใน `.gitignore` จะไม่หลุดขึ้น GitHub):
 ```cpp
-// ชื่อและรหัสผ่าน WiFi ที่บอร์ดจะต่อ
 #define WIFI_SSID "Your_WiFi_SSID"
 #define WIFI_PASSWORD "Your_WiFi_Password"
+#define MQTT_USER "smartbin"      // ต้องตรงกับ MQTT_USERNAME ใน .env
+#define MQTT_PASS "CHANGE_ME"     // ต้องตรงกับ MQTT_PASSWORD ใน .env
+```
 
+#### 3) ปรับแต่งการเชื่อมต่อใน `esp8266/config.h`
+เปิดไฟล์ `esp8266/config.h` แก้ไข IP ของเครื่อง Server:
+```cpp
 // IP Address ของเครื่องคอมพิวเตอร์ที่รัน Docker
 // (ดูได้จากคำสั่ง ipconfig ใน Command Prompt / PowerShell)
 #define MQTT_BROKER "192.168.1.100"
@@ -291,7 +303,7 @@ smart_bin/
 #define BIN_ID "smartbin01"
 ```
 
-#### 3) ตั้งค่า Board และ Upload
+#### 4) ตั้งค่า Board และ Upload
 * เลือกบอร์ด: **Tools > Board > ESP8266 Boards > NodeMCU 1.0 (ESP-12E Module)**
 * เลือกพอร์ต: **Tools > Port > COM...** (เช็คจาก Device Manager เช่น Silicon Labs CP210x หรือ CH340)
 * กดปุ่ม **Upload (ลูกศรขวา ➔)** แล้วรอจนขึ้น `Done uploading`
@@ -395,7 +407,7 @@ FastAPI ให้บริการ RESTful API บนพอร์ต `8081`:
 
 #### 1. บอร์ด ESP8266 เชื่อมต่อ WiFi ไม่ได้
 * ตรวจสอบว่า WiFi ที่ใช้งานเป็นย่านความถี่ **2.4 GHz** เท่านั้น (ESP8266 ไม่รองรับ WiFi 5 GHz)
-* ตรวจสอบ `WIFI_SSID` และ `WIFI_PASSWORD` ใน `esp8266/config.h` ว่าถูกต้องครบถ้วน
+* ตรวจสอบ `WIFI_SSID` และ `WIFI_PASSWORD` ใน `esp8266/secrets.h` ว่าถูกต้องครบถ้วน
 
 #### 2. บอร์ดเชื่อมต่อ WiFi ได้ แต่ขึ้น "MQTT Connect Failed, rc=-2"
 * ค่า `rc=-2` หมายถึงไม่สามารถเชื่อมต่อไปยัง IP ของ MQTT Broker ได้

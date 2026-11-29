@@ -10,3 +10,4 @@ Thumbs.db
 
 # Secrets / local config
 .env
+esp8266/secrets.h
