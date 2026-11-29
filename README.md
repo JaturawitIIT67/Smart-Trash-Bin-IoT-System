@@ -1,430 +1,430 @@
-# 🗑️ Smart Trash Bin IoT System (ระบบถังขยะอัจฉริยะแจ้งเตือนระดับและกลิ่น)
+<div align="center">
 
-ระบบถังขยะอัจฉริยะ IoT ตรวจจับระดับความจุของขยะและกลิ่นไม่พึงประสงค์แบบเรียลไทม์ พร้อมระบบแจ้งเตือนผ่านไฟ LED, เสียงบัซเซอร์, หน้าจอ OLED และ Web Dashboard แบบ Interactive ผังบ้าน (Floorplan) รวมถึงระบบควบคุมเสียงแจ้งเตือนอัจฉริยะ (Snooze & Away Mode)
+# 🗑️ Smart Trash Bin IoT System
+
+**ระบบถังขยะอัจฉริยะ แจ้งเตือนเมื่อขยะเต็มและมีกลิ่น แบบเรียลไทม์**
+
+![ESP8266](https://img.shields.io/badge/ESP8266-NodeMCU-E7352C?logo=espressif&logoColor=white)
+![MQTT](https://img.shields.io/badge/MQTT-Mosquitto-660066?logo=eclipsemosquitto&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-7-47A248?logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-10%2F10%20passed-brightgreen)
+
+[ภาพรวม](#-ภาพรวม) •
+[เริ่มใช้งานเร็ว](#-เริ่มใช้งานเร็ว-quick-start) •
+[คู่มือผู้ใช้](#-คู่มือการใช้งาน-user-manual) •
+[คู่มือนักพัฒนา](#️-คู่มือนักพัฒนา-developer-manual) •
+[ผลการทดสอบ](#-ผลการทดสอบ)
+
+<br>
+
+<img src="docs/images/dashboard.png" alt="Web Dashboard" width="900">
+
+</div>
 
 ---
 
-## 📑 สารบัญ (Table of Contents)
-1. [ภาพรวมระบบ (System Overview)](#-ภาพรวมระบบ-system-overview)
-2. [ส่วนที่ 1: คู่มือการใช้งาน (User Manual)](#-ส่วนที่-1-คู่มือการใช้งาน-user-manual)
-   - [1.1 การเข้าใช้งานแดชบอร์ด](#11-การเข้าใช้งานแดชบอร์ด-web-dashboard)
-   - [1.2 การอ่านสถานะและสีแจ้งเตือน](#12-การอ่านสถานะและสีแจ้งเตือน)
-   - [1.3 แผนผังบ้านและตำแหน่งถังขยะ](#13-แผนผังบ้านและตำแหน่งถังขยะ-floorplan-view)
-   - [1.4 ระบบควบคุมเสียงเตือน (Snooze & โหมดไม่อยู่บ้าน)](#14-ระบบควบคุมเสียงเตือน-sound-management)
-   - [1.5 การตั้งค่าเกณฑ์แจ้งเตือน](#15-การตั้งค่าเกณฑ์แจ้งเตือน-threshold-settings)
-   - [1.6 การดูสถิติและประวัติย้อนหลัง](#16-การดูสถิติและประวัติย้อนหลัง)
-3. [ส่วนที่ 2: คู่มือสำหรับนักพัฒนา (Developer Manual)](#-ส่วนที่-2-คู่มือสำหรับนักพัฒนา-developer-manual)
-   - [2.1 สถาปัตยกรรมระบบและโครงสร้างไฟล์](#21-สถาปัตยกรรมระบบ-system-architecture)
-   - [2.2 แผนผังการต่อวงจรฮาร์ดแวร์ (Hardware Pinout)](#22-แผนผังการต่อวงจรฮาร์ดแวร์-hardware-pinout)
-   - [2.3 การติดตั้งและรันเซิร์ฟเวอร์ (Docker Compose)](#23-การติดตั้งและรันเซิร์ฟเวอร์-docker-compose)
-   - [2.4 การคอมไพล์และอัปโหลดโค้ดลงบอร์ด ESP8266](#24-การคอมไพล์และอัปโหลดโค้ดลงบอร์ด-esp8266)
-   - [2.5 ข้อกำหนด MQTT Topics & Payloads](#25-ข้อกำหนด-mqtt-topics--payloads)
-   - [2.6 รายละเอียด REST API (Backend Webapp)](#26-รายละเอียด-rest-api-backend-webapp)
-   - [2.7 โครงสร้างฐานข้อมูล MongoDB](#27-โครงสร้างฐานข้อมูล-mongodb-schema)
-   - [2.8 การแก้ไขปัญหาที่พบบ่อย (Troubleshooting)](#28-การแก้ไขปัญหาที่พบบ่อย-troubleshooting)
+## ✨ ภาพรวม
 
----
+ถังขยะที่ **วัดระดับขยะด้วย Ultrasonic (HC-SR04)** และ **ดมกลิ่นด้วย MQ-136** แล้วเตือนทั้งที่ตัวถัง (LED · OLED · Buzzer) และบนเว็บ ผู้ใช้ดูสถานะทุกถังในบ้านผ่านผังบ้าน ปรับเกณฑ์แจ้งเตือน และสั่งปิดเสียงได้จากระยะไกล
 
-## 🌐 ภาพรวมระบบ (System Overview)
+| | ฟีเจอร์ | รายละเอียด |
+| :---: | :--- | :--- |
+| 📏 | **วัดระดับขยะ** | คำนวณ % ความจุจากระยะ และเตือนเมื่อถังใกล้เต็ม |
+| 👃 | **ตรวจจับกลิ่น** | อ่านค่าก๊าซจาก MQ-136 และเตือนเมื่อเกินเกณฑ์ |
+| 🚦 | **เตือนที่ตัวถัง** | ไฟ 3 สี · จอ OLED · เสียง Buzzer |
+| 🏠 | **Dashboard ผังบ้าน** | ดูทุกถังบนผังบ้าน คลิกดูรายละเอียดแต่ละถัง |
+| 🔇 | **Snooze / Away Mode** | ปิดเสียง 5 นาที หรือปิดถาวรตอนไม่อยู่บ้าน |
+| ⚙️ | **ตั้งค่าจากระยะไกล** | ปรับเกณฑ์กลิ่นและระยะเต็มผ่านเว็บ ไม่ต้อง flash บอร์ดใหม่ |
+| ⏱️ | **คาดการณ์เวลาเต็ม (ETA)** | ประมาณว่าถังจะเต็มเมื่อไรจากข้อมูลย้อนหลัง |
+| 📈 | **ประวัติย้อนหลัง** | กราฟระยะ / ระดับขยะ / ค่ากลิ่น และ log การแจ้งเตือน |
+
+### 📸 ใช้งานจริง
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/images/demo-bin.jpg" alt="ถังขยะต้นแบบ" height="260"><br><sub><b>ถังขยะต้นแบบ</b><br>เซนเซอร์ติดที่ฝาถัง</sub></td>
+    <td align="center" width="33%"><img src="docs/images/demo-alert.jpg" alt="แจ้งเตือนบน Dashboard" height="260"><br><sub><b>แจ้งเตือนบน Dashboard</b><br>ขยะเต็ม → เว็บเด้งเตือนทันที</sub></td>
+    <td align="center" width="33%"><img src="docs/images/demo-board.jpg" alt="บอร์ดตอบสนอง" width="260"><br><sub><b>บอร์ดตอบสนอง</b><br>ไฟแดงติด · OLED ขึ้น <code>CHANGE</code></sub></td>
+  </tr>
+</table>
+
+### 🧭 สถาปัตยกรรมระบบ
+
+<p align="center"><img src="docs/architecture.png" alt="System Architecture" width="850"></p>
 
 ```mermaid
 flowchart LR
-    subgraph Hardware["อุปกรณ์ฮาร์ดแวร์ (ESP8266)"]
+    subgraph Hardware["อุปกรณ์ (ESP8266)"]
         HC["HC-SR04<br/>(วัดระยะ)"] --> ESP["ESP8266 NodeMCU"]
-        MQ["MQ-136<br/>(วัดกลิ่นก๊าซ)"] --> ESP
-        ESP --> LED["ไฟ LED 3 สี<br/>(เขียว/เหลือง/แดง)"]
-        ESP --> BUZ["Buzzer<br/>(เสียงเตือน)"]
-        ESP --> OLED["OLED 0.96 inch<br/>(แสดงผล)"]
+        MQ["MQ-136<br/>(วัดกลิ่น)"] --> ESP
+        ESP --> LED["LED 3 สี"]
+        ESP --> BUZ["Buzzer"]
+        ESP --> OLED["OLED 0.96&quot;"]
     end
-
-    subgraph Broker["MQTT Broker"]
-        MOSQ["Eclipse Mosquitto<br/>(Port 1883)"]
+    subgraph Server["Docker Compose (Server)"]
+        MOSQ["Mosquitto<br/>:1883"]
+        COL["Python Collector"]
+        MDB[("MongoDB 7")]
+        WEB["FastAPI + Dashboard<br/>:8081"]
     end
+    UI["🌐 Web Browser<br/>(PC / มือถือ)"]
 
-    subgraph Backend["Docker Services (Server)"]
-        COL["Python Collector<br/>(Validate & Insert)"]
-        MDB[("MongoDB 7<br/>(Database)")]
-        WEB["FastAPI Webapp<br/>(Port 8081)"]
-    end
-
-    subgraph Client["ผู้ใช้งาน (User)"]
-        UI["Web Dashboard<br/>(เบราว์เซอร์ PC/มือถือ)"]
-    end
-
-    ESP -- "MQTT Publish (Data)" --> MOSQ
-    MOSQ -- "MQTT Subscribe" --> COL
-    COL -- "บันทึกข้อมูล" --> MDB
-    MDB -- "Query ข้อมูล" --> WEB
-    WEB -- "REST API / Static" --> UI
-    UI -- "ปรับเกณฑ์ / สั่งปิดเสียง" --> WEB
-    WEB -- "MQTT Publish (Config/Cmd)" --> MOSQ
-    MOSQ -- "ส่งคำสั่งกลับบอร์ด" --> ESP
+    ESP -- "publish data" --> MOSQ
+    MOSQ -- "subscribe" --> COL --> MDB
+    MDB --> WEB -- "REST API" --> UI
+    WEB -- "config / command" --> MOSQ -- "ส่งกลับบอร์ด" --> ESP
 ```
 
 ---
 
-## 📖 ส่วนที่ 1: คู่มือการใช้งาน (User Manual)
+## 🚀 เริ่มใช้งานเร็ว (Quick Start)
 
-### 1.1 การเข้าใช้งานแดชบอร์ด (Web Dashboard)
-เปิดเว็บเบราว์เซอร์ (Chrome, Edge, Safari หรือเบราว์เซอร์บนมือถือ) แล้วพิมพ์ที่อยู่ URL:
-```text
-http://<IP_เครื่องคอมพิวเตอร์_หรือ_Server>:8081
-ตัวอย่างใช้งานบนเครื่องเดียวกัน: http://localhost:8081
+> ต้องมี [Docker Desktop](https://www.docker.com/products/docker-desktop/) และ Arduino IDE · พอร์ต `1883` กับ `8081` ต้องว่าง
+
+**1. รันฝั่ง Server**
+
+```bash
+cp .env.example .env          # แล้วแก้ MQTT_PASSWORD เป็นรหัสของตัวเอง
+docker compose up -d --build
+docker compose ps             # mqtt, mongodb, collector, backend ต้องเป็น Up
 ```
 
-หน้าจอหลักประกอบด้วย 4 ส่วนสำคัญ:
-1. **แถบสรุปสถานะด้านบน (KPI Summary):** แสดงจำนวนถังทั้งหมด, จำนวนถังที่ออนไลน์, จำนวนถังไฟเขียว, ไฟเหลือง และไฟแดง
-2. **ผังบ้านจำลอง (Interactive Floorplan):** แสดงห้องต่างๆ และมาร์กเกอร์จุดวางถังขยะพร้อมสีสถานะและวงแหวนกระพริบเตือน
-3. **รายการถังขยะ (Bin List):** รายละเอียดของแต่ละถัง (ระยะ, กลิ่น, %, ป้ายสถานะ) พร้อมปุ่มจัดการเสียงเตือน
-4. **การคาดการณ์และสถิติ (Forecast & Event Timeline):** เวลาโดยประมาณที่ถังจะเต็ม และประวัติเหตุการณ์ล่าสุด
+**2. ตั้งค่าบอร์ด ESP8266**
+
+```bash
+cp esp8266/secrets.example.h esp8266/secrets.h
+```
+
+- ใส่ WiFi และ MQTT login (ให้ตรงกับ `.env`) ใน `esp8266/secrets.h`
+- ใส่ IP เครื่องที่รัน Docker ใน `MQTT_BROKER` ของ `esp8266/config.h`
+- Upload `esp8266/esp8266.ino` ลงบอร์ด ([ดูขั้นตอนละเอียด](#24-คอมไพล์และอัปโหลดโค้ดลงบอร์ด-esp8266))
+
+**3. เปิด Dashboard** → `http://localhost:8081` (หรือ `http://<IP-Server>:8081` จากมือถือ)
 
 ---
 
-### 1.2 การอ่านสถานะและสีแจ้งเตือน
+## 📖 คู่มือการใช้งาน (User Manual)
 
-ระบบจำแนกสถานะการทำงานออกเป็น 3 ระดับ ทั้งบนตัวถังขยะจริง (ไฟ LED / หน้าจอ OLED) และบนหน้าเว็บ:
+### 1.1 หน้า Dashboard
 
-| ระดับ | สีสถานะ | ความหมาย | พฤติกรรมที่บอร์ดจริง | การแสดงผลบนเว็บ |
+เปิดเบราว์เซอร์ไปที่ `http://<IP_เครื่อง_Server>:8081` หน้าจอหลักมี 4 ส่วน:
+
+1. **KPI Summary** — จำนวนถังทั้งหมด / ออนไลน์ / เขียว / เหลือง / แดง
+2. **Interactive Floorplan** — ผังบ้าน (Kitchen, Living Room, Bedroom, Bathroom, Porch) พร้อมมาร์กเกอร์สีสถานะของแต่ละถัง **คลิกมาร์กเกอร์** เพื่อดูการ์ดของถังนั้น
+3. **Bin List** — ระยะ, ค่ากลิ่น, % ความจุ, ป้ายสถานะ และปุ่มจัดการเสียง
+4. **Forecast & Timeline** — เวลาคาดว่าถังจะเต็ม และเหตุการณ์ล่าสุด
+
+### 1.2 สีสถานะ
+
+| สถานะ | สี | ความหมาย | ที่ตัวถัง | บนเว็บ |
 | :---: | :---: | :--- | :--- | :--- |
-| **ปกติ** | 🟢 **เขียว** | ขยะยังน้อย กลิ่นปกติ | ไฟเขียวติดสว่าง, OLED แสดง `NORMAL` | แถบสีเขียว ปริมาณขยะยังน้อย |
-| **ใกล้เต็ม** | 🟡 **เหลือง** | ขยะเกินครึ่งถัง (ระยะ $\le 10$ cm) | ไฟเหลืองติดสว่าง, OLED แสดง `NORMAL` | แถบสีเหลือง ขยะเกินครึ่งถังแล้ว |
-| **วิกฤต** | 🔴 **แดง** | **ถังเต็ม** หรือ **มีกลิ่นเหม็นมาก** | ไฟแดงติดสว่าง, บัซเซอร์ส่งเสียงร้องเตือน, OLED แสดง `CHANGE` | มีกรอบสีแดงแจ้งเตือน กระพริบเตือนบนผังบ้าน |
-| **ออฟไลน์** | ⚪ **เทา** | บอร์ดขาดการเชื่อมต่อเกิน 30 วินาที | ดับหรือหลุดการเชื่อมต่อ | ป้ายขึ้นว่า "ออฟไลน์" |
+| **ปกติ** | 🟢 | ขยะยังน้อย กลิ่นปกติ | ไฟเขียว · OLED `NORMAL` | แถบเขียว |
+| **ใกล้เต็ม** | 🟡 | ขยะเกินครึ่งถัง (ระยะ ≤ 10 cm) | ไฟเหลือง · OLED `NORMAL` | แถบเหลือง |
+| **วิกฤต** | 🔴 | **ถังเต็ม** หรือ **กลิ่นแรง** | ไฟแดง · Buzzer ดัง · OLED `CHANGE` | กรอบแดง กระพริบบนผังบ้าน |
+| **ออฟไลน์** | ⚪ | ไม่ส่งข้อมูลเกิน 30 วินาที | — | ป้าย "ออฟไลน์" |
+
+### 1.3 ควบคุมเสียงเตือน
+
+เมื่อถังเป็น 🔴 Buzzer จะดังต่อเนื่อง กดจากหน้าเว็บได้ 3 แบบ:
+
+| ปุ่ม | โหมด | พฤติกรรม |
+| :--- | :--- | :--- |
+| `🔇 ปิด 5 นาที` | **Snooze** | เงียบ 5 นาที ไฟแดงยังเตือนอยู่ · ถ้าเทขยะแล้วจะเปิดเสียงคืนเองทันที · ครบ 5 นาทีแล้วยังเต็มจะดังใหม่ |
+| `🏠 ปิดถาวร (ไม่อยู่บ้าน)` | **Away** | เงียบไม่มีกำหนด จนกว่าจะกดเปิดเอง · กดล่วงหน้าตอนถังยังเขียวก็ได้ |
+| `🔊 เปิดเสียงคืนทันที` | **Unmute** | ยกเลิก Snooze / Away ทันที (ปุ่มจะโผล่เมื่ออยู่ในโหมดปิดเสียง) |
+
+### 1.4 ตั้งค่าเกณฑ์แจ้งเตือน
+
+1. กด **`⚙ ตั้งค่าเกณฑ์แจ้งเตือน`** มุมขวาบน
+2. ปรับแถบเลื่อน
+   - **เกณฑ์กลิ่น (MQ-136):** 0 – 1023 (ค่าเริ่มต้น `600`)
+   - **ระยะเต็มถัง:** 2.0 – 400.0 cm (ค่าเริ่มต้น `4.0` = เหลือระยะถึงฝา ≤ 4 cm ถือว่าเต็ม)
+3. ดู Preview สีสถานะ แล้วกด **บันทึกเกณฑ์** → ระบบส่งค่าไปบอร์ดผ่าน MQTT (retained) ทันที
+
+### 1.5 ประวัติและสถิติ
+
+- **🔔 กระดิ่ง** — ประวัติการเตือนสีแดง, Snooze, Away และการเปิดเสียงคืน
+- **📋 ตารางเหตุการณ์** — log ละเอียด กรองตามสีได้
+- **ETA** — คำนวณจากอัตราการสะสมขยะ ว่าจะเต็มในอีกกี่ชั่วโมง / วัน
 
 ---
 
-### 1.3 แผนผังบ้านและตำแหน่งถังขยะ (Floorplan View)
-* ผังบ้านจำลองแสดงห้องต่างๆ เช่น ห้องครัว (Kitchen), ห้องนั่งเล่น (Living Room), ห้องนอน (Bedroom), ห้องน้ำ (Bathroom), ระเบียง (Porch)
-* ถังขยะแต่ละใบจะมีสัญลักษณ์มาร์กเกอร์ทรงกลมระบุตัวเลขและสีสถานะ
-* สามารถ **คลิกที่มาร์กเกอร์ถังขยะ** บนผังบ้าน เพื่อสลับไปดูรายละเอียดของการ์ดถังใบนั้นได้ทันที
+## 🛠️ คู่มือนักพัฒนา (Developer Manual)
 
----
+### 2.1 โครงสร้างโปรเจกต์
 
-### 1.4 ระบบควบคุมเสียงเตือน (Sound Management)
+<details>
+<summary><b>ดูโครงสร้างไฟล์ทั้งหมด</b></summary>
 
-เมื่อถังขยะเข้าสู่สถานะ **สีแดง (เต็มหรือมีกลิ่นเหม็น)** บอร์ดจริงจะส่งเสียงบัซเซอร์เตือนอย่างต่อเนื่อง ผู้ใช้งานสามารถควบคุมเสียงเตือนผ่านหน้าเว็บได้ 3 รูปแบบ:
-
-```
-+-----------------------------------------------------------------------------------+
-|  [สถานะสีแดง: บัซเซอร์กำลังส่งเสียงเตือน]                                         |
-|  ปุ่มกดเลือก:                                                                     |
-|    1. [ 🔇 ปิด 5 นาที ]           -> โหมด Snooze (เทขยะแล้วเปิดเสียงคืนให้อัตโนมัติ)|
-|    2. [ 🏠 ปิดถาวร (ไม่อยู่บ้าน) ] -> โหมด Away (ปิดยาวๆ ไม่จำกัดเวลา)             |
-+-----------------------------------------------------------------------------------+
-|  [สถานะปิดเสียงอยู่ (Muted)]                                                      |
-|    -> [ 🔊 เปิดเสียงคืนทันที ]     -> คืนเสียงเตือนทันทีไม่ต้องรอ                   |
-+-----------------------------------------------------------------------------------+
-```
-
-#### 1) 🔇 ปิดเสียงชั่วคราว 5 นาที (Snooze Mode)
-* **การทำงาน:** กดปุ่ม **`[ 🔇 ปิด 5 นาที ]`** เพื่อปิดเสียงชั่วคราว
-* **ไฟสีแดง:** ไฟ LED สีแดงที่ตัวถังและแถบสีแดงบนหน้าเว็บ **ยังคงสว่างเตือนตามปกติ**
-* **ระบบเปิดเสียงคืนอัตโนมัติ:** เมื่อนำขยะไปทิ้ง (ระยะพ้นขีดแดง และกลิ่นจางลง) **ระบบจะเปิดเสียงเตือนคืนให้ทันทีโดยอัตโนมัติ** ไม่ต้องรอครบ 5 นาที
-* **หากครบ 5 นาทีแล้วขยะยังอยู่:** บอร์ดจะกลับมาส่งเสียงเตือนซ้ำใหม่อีกครั้ง
-
-#### 2) 🏠 ปิดเสียงถาวร (Away Mode / โหมดไม่อยู่บ้าน)
-* **การทำงาน:** กดปุ่ม **`[ 🏠 ปิดถาวร (ไม่อยู่บ้าน) ]`**
-* **เหมาะสำหรับ:** กรณีไม่มีใครอยู่บ้านหลายวัน หรือช่วงเวลานอนที่ไม่ต้องการให้มีเสียงรบกวน
-* **พฤติกรรม:** เสียงเตือนจะถูกปิดยาวต่อเนื่อง **ไม่มีกำหนดเวลาหมดอายุ** แม้จะมีการขยับขยะหรือขยะเต็มเพิ่ม ก็จะไม่มีเสียงดังขึ้นจนกว่าผู้ใช้จะกดเปิดเสียงคืนเอง
-* **กดล่วงหน้าได้:** แม้ถังยังเป็นสีเขียว/เหลือง ผู้ใช้ก็สามารถกดปุ่มปิดเสียงถาวรเตรียมไว้ก่อนออกจากบ้านได้
-
-#### 3) 🔊 เปิดเสียงคืนทันที (Unmute)
-* เมื่อถังขยะอยู่ในสถานะปิดเสียง (ไม่ว่าจะเป็น Snooze หรือปิดถาวร) จะมีปุ่ม **`[ 🔊 เปิดเสียงคืนทันที ]`** ปรากฏขึ้นมา
-* กดเพื่อยกเลิกการปิดเสียงและเปิดระบบส่งเสียงเตือนคืนทันที
-
----
-
-### 1.5 การตั้งค่าเกณฑ์แจ้งเตือน (Threshold Settings)
-ผู้ใช้งานสามารถปรับเกณฑ์ "ระยะถังเต็ม" และ "ระดับกลิ่นเหม็น" จากหน้าเว็บได้โดยตรง โดยไม่ต้องต่อสายแฟลชโค้ดบอร์ดใหม่:
-1. กดปุ่ม **`⚙ ตั้งค่าเกณฑ์แจ้งเตือน`** ที่มุมขวาบนของหน้าเว็บ
-2. ปรับแถบเลื่อน:
-   * **เกณฑ์กลิ่น (MQ-136):** ค่าระหว่าง 0 – 1023 (ค่าเริ่มต้น: 600)
-   * **ระยะเต็มถัง (Distance):** ค่าระหว่าง 2.0 – 400.0 cm (ค่าเริ่มต้น: 4.0 cm หมายถึง ขยะพูนขึ้นมาจนเหลือระยะถึงฝาถังน้อยกว่าหรือเท่ากับ 4 cm)
-3. ดูแถบสรุปตัวอย่างสีสถานะ (Preview) ก่อนบันทึก
-4. กดปุ่ม **"บันทึกเกณฑ์"** ระบบจะส่งค่าไปยังบอร์ดทุกใบผ่าน MQTT Retained Messages ทันที
-
----
-
-### 1.6 การดูสถิติและประวัติย้อนหลัง
-* **ประวัติการแจ้งเตือน (กระดิ่ง 🔔):** แสดงประวัติเหตุการณ์เตือนสีแดง, การกดปิดเสียง Snooze, การกดปิดถาวร และการเปิดเสียงคืน
-* **ตารางเหตุการณ์ทั้งหมด:** กดปุ่ม **`📋 ตารางเหตุการณ์`** เพื่อดู Log ตารางละเอียด กรองดูเฉพาะไฟเขียว, เหลือง หรือแดงได้
-* **การคาดการณ์เวลาเต็ม (ETA):** คำนวณอัตราความเร็วในการสะสมขยะจากข้อมูลย้อนหลัง เพื่อประมาณการว่าถังขยะจะเต็มในอีกกี่ชั่วโมง/กี่วัน
-
----
-
-## 🛠️ ส่วนที่ 2: คู่มือสำหรับนักพัฒนา (Developer Manual)
-
-### 2.1 สถาปัตยกรรมระบบ (System Architecture)
-
-โครงสร้างโฟลเดอร์ของโปรเจกต์:
 ```text
 smart_bin/
+├── README.md
+├── docker-compose.yml          # รวมทุก Service
+├── .env.example                # ตัวอย่าง config (copy เป็น .env — ไม่ถูก commit)
 │
-├── README.md                   # คู่มือการใช้งานและเอกสารกำกับระบบ
-├── docker-compose.yml          # Docker Compose Orchestration รวมทุก Services
-├── .env                        # Environment Variables สำหรับ Docker
-├── .env.example                # ตัวอย่างไฟล์ตั้งค่าคอนฟิก
+├── docs/
+│   ├── images/                 # รูปประกอบ README
+│   ├── requirement.pdf         # Requirement Spec
+│   ├── architecture.png        # System Architecture
+│   ├── circuit.png             # Circuit Diagram
+│   ├── mqtt-design.md          # MQTT Topics & Payloads
+│   └── api-design.md           # REST API Design
 │
-├── docs/                       # เอกสารข้อกำหนดและการออกแบบระบบ
-│   ├── requirement.pdf         # เอกสารข้อกำหนดความต้องการ (Requirement Spec)
-│   ├── architecture.png        # แผนผังสถาปัตยกรรมระบบ (System Architecture)
-│   ├── circuit.png             # แผนผังวงจรฮาร์ดแวร์ (Circuit Diagram)
-│   ├── mqtt-design.md          # เอกสารการออกแบบ MQTT Topics & Payloads
-│   └── api-design.md           # เอกสารการออกแบบ RESTful Web API
+├── esp8266/                    # Firmware (Arduino IDE)
+│   ├── esp8266.ino
+│   ├── config.h                # MQTT IP, Topics, ค่าคงที่
+│   └── secrets.example.h       # ตัวอย่าง WiFi / MQTT login (copy เป็น secrets.h)
 │
-├── esp8266/                    # เฟิร์มแวร์สำหรับบอร์ด ESP8266 NodeMCU
-│   ├── config.h                # MQTT IP, Topics, ค่าคงที่ต่างๆ
-│   ├── secrets.example.h       # ตัวอย่าง WiFi / MQTT login (copy เป็น secrets.h)
-│   └── esp8266.ino             # Source Code หลักสำหรับ Arduino IDE
-│
-├── mqtt/                       # MQTT Broker Service (Mosquitto)
-│   └── mosquitto.conf          # คอนฟิกการทำงานของ Mosquitto Broker
-│
-├── backend/                    # FastAPI Application & Web API
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── app.py                  # REST Endpoints & MQTT Publisher
-│   └── static/                 # ไฟล์หน้าเว็บแดชบอร์ด (HTML/CSS/JS)
-│
-├── collector/                  # Data Collector Service
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── collector.py            # ตรวจสอบความถูกต้องและบันทึกข้อมูลลง MongoDB
-│
-├── database/                   # MongoDB Database Service
-│   ├── init-mongo.js           # สคริปต์สร้าง Database, Collections & Indexes
-│   └── README.md               # เอกสารอธิบาย Schema และ Index
-│
-├── web/                        # Web Dashboard Frontend (Nginx Standalone)
-│   ├── Dockerfile              # Dockerfile สำหรับ Nginx Alpine
-│   ├── nginx.conf              # Nginx Reverse Proxy Config
-│   ├── index.html              # Single Page Interactive Dashboard
-│   ├── css/style.css           # สไตล์ชีต CSS
-│   └── js/app.js               # สคริปต์การทำงานของแดชบอร์ด
-│
-└── test/                       # รายงานและการทดสอบระบบ
-    └── test_report.md          # รายงานผลการทดสอบระบบ (Test Verification Report)
+├── mqtt/mosquitto.conf         # Mosquitto Broker (บังคับ login)
+├── collector/collector.py      # MQTT → validate → MongoDB
+├── backend/
+│   ├── app.py                  # FastAPI: REST API + MQTT Publisher
+│   └── static/                 # หน้า Dashboard (HTML/CSS/JS)
+├── web/                        # Dashboard แบบ Nginx standalone
+├── database/init-mongo.js      # สร้าง DB, Collections & Indexes
+└── test/test_report.md         # รายงานผลการทดสอบ
 ```
 
----
+</details>
 
-### 2.2 แผนผังการต่อวงจรฮาร์ดแวร์ (Hardware Pinout)
+### 2.2 ฮาร์ดแวร์
 
-ตารางการเชื่อมต่อขาอุปกรณ์กับบอร์ด **ESP8266 NodeMCU v1.0**:
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/hardware-block.jpg" alt="Hardware Block Diagram" width="420"><br><sub>Hardware Block Diagram</sub></td>
+    <td align="center"><img src="docs/circuit.png" alt="Circuit Diagram" width="420"><br><sub>Circuit / Wiring Diagram</sub></td>
+  </tr>
+</table>
 
-| อุปกรณ์ / โมดูล | ขาของอุปกรณ์ | ขาบนบอร์ด ESP8266 | คำอธิบาย / หมายเหตุ |
-| :--- | :--- | :--- | :--- |
-| **HC-SR04** (เซนเซอร์วัดระยะ) | VCC | `VIN` หรือ `5V` | ไฟเลี้ยง 5V |
-| | GND | `GND` | กราวด์ร่วม |
-| | TRIG | `D6` (GPIO 12) | ขาส่งสัญญาณคลื่นเสียง Trigger |
-| | ECHO | `D7` (GPIO 13) | ขารับสัญญาณคลื่นเสียงสะท้อน Echo |
-| **MQ-136** (เซนเซอร์ตรวจจับก๊าซ) | VCC | `VIN` หรือ `5V` | ไฟเลี้ยง 5V (ต้องการความร้อน Heater) |
-| | GND | `GND` | กราวด์ร่วม |
-| | AOUT | `A0` (ADC 0) | ขาอนาล็อก อ่านค่าแรงดัน 0 – 1.0V (0-1023) |
-| **OLED 0.96"** (I2C SSD1306) | VCC | `3V3` หรือ `5V` | ไฟเลี้ยง |
-| | GND | `GND` | กราวด์ร่วม |
-| | SCL | `D3` (GPIO 0) | I2C Clock Pin |
-| | SDA | `D4` (GPIO 2) | I2C Data Pin |
-| **LED Indicators** (ไฟแสดงสถานะ) | Red Anode (+) | `D1` (GPIO 5) | ผ่านตัวต้านทาน 220 $\Omega$ เข้ากราวด์ |
-| | Yellow Anode (+) | `D2` (GPIO 4) | ผ่านตัวต้านทาน 220 $\Omega$ เข้ากราวด์ |
-| | Green Anode (+) | `D5` (GPIO 14) | ผ่านตัวต้านทาน 220 $\Omega$ เข้ากราวด์ |
-| **Buzzer** (ลำโพงส่งเสียงเตือน) | Positive (+) | `D0` (GPIO 16) | ส่งความถี่ 2,500 Hz ผ่านฟังก์ชัน `tone()` |
-| | Negative (-) | `GND` | กราวด์ร่วม |
+**Pin Assignment — ESP8266 NodeMCU v1.0**
 
----
+| อุปกรณ์ | ขาอุปกรณ์ | ขา ESP8266 | หมายเหตุ |
+| :--- | :--- | :---: | :--- |
+| **HC-SR04** (วัดระยะ) | TRIG / ECHO | `D6` / `D7` | ไฟเลี้ยง 5V (`VIN`) |
+| **MQ-136** (วัดก๊าซ) | AOUT | `A0` | ไฟเลี้ยง 5V · อ่านค่า 0–1023 |
+| **OLED 0.96"** (SSD1306 I2C) | SCL / SDA | `D3` / `D4` | ไฟเลี้ยง 3V3 |
+| **LED แดง / เหลือง / เขียว** | Anode (+) | `D1` / `D2` / `D5` | ผ่าน R 220 Ω ลงกราวด์ |
+| **Buzzer** | + | `D0` | `tone()` 2,500 Hz |
 
-### 2.3 การติดตั้งและรันเซิร์ฟเวอร์ (Docker Compose)
+> ทุกอุปกรณ์ใช้ GND ร่วมกัน
 
-#### ข้อกำหนดเบื้องต้น (Prerequisites):
-* ติดตั้ง [Docker Desktop](https://www.docker.com/products/docker-desktop/) บน Windows / macOS / Linux
-* ตรวจสอบว่าพอร์ต `1883` (MQTT) และ `8081` (Web Dashboard) ยังไม่มีโปรแกรมอื่นใช้งาน
+### 2.3 รันฝั่ง Server (Docker Compose)
 
-#### ขั้นตอนการติดตั้ง:
-1. สร้างไฟล์ `.env` จากไฟล์ตัวอย่าง แล้ว**เปลี่ยน `MQTT_PASSWORD` เป็นรหัสของตัวเอง** (ไฟล์ `.env` จะไม่ถูก commit ขึ้น git):
-   ```bash
-   cp .env.example .env
-   ```
-   ค่าในไฟล์จะมีหน้าตาประมาณนี้:
-   ```ini
-   MQTT_BROKER=mqtt
-   MQTT_PORT=1883
-   MQTT_USERNAME=smartbin
-   MQTT_PASSWORD=CHANGE_ME
-   MQTT_TOPIC=smartbin/+/data
-   MQTT_CONFIG_TOPIC_PREFIX=smartbin
-   MONGO_URL=mongodb://mongodb:27017
-   MONGO_DB_NAME=smartbin_db
-   MONGO_COLLECTION_NAME=smartbin_readings
-   MONGO_THRESHOLD_COLLECTION_NAME=smartbin_thresholds
-   KNOWN_BINS=smartbin01
-   BIN_OFFLINE_THRESHOLD_SECONDS=30
-   MQ_DANGER_DEFAULT=600
-   FULL_DISTANCE_DEFAULT=4.0
-   ```
-2. สั่งคอมไพล์และเปิดเซอร์วิสทั้งหมดจาก Root Directory:
-   ```bash
-   docker compose up -d --build
-   ```
-3. ตรวจสอบสถานะการทำงานของคอนเทนเนอร์:
-   ```bash
-   docker compose ps
-   ```
-   *คอนเทนเนอร์หลัก (`mqtt`, `mongodb`, `collector`, `backend`) ต้องอยู่ในสถานะ `Up` หรือ `Running`*
-
----
-
-### 2.4 การคอมไพล์และอัปโหลดโค้ดลงบอร์ด ESP8266
-
-#### 1) การติดตั้ง Library ใน Arduino IDE
-เปิด **Arduino IDE** (เวอร์ชัน 1.8.x หรือ 2.x) ไปที่เมนู **Sketch > Include Library > Manage Libraries...** แล้วติดตั้ง:
-1. `Adafruit SSD1306` (โดย Adafruit)
-2. `Adafruit GFX Library` (โดย Adafruit)
-3. `PubSubClient` (โดย Nick O'Leary)
-4. ติดตั้ง ESP8266 Board Package ผ่าน Board Manager: URL `http://arduino.esp8266.com/stable/package_esp8266com_index.json`
-
-#### 2) ตั้งค่าข้อมูลลับใน `esp8266/secrets.h`
-copy `esp8266/secrets.example.h` เป็น `esp8266/secrets.h` แล้วแก้ค่าจริง (ไฟล์นี้อยู่ใน `.gitignore` จะไม่หลุดขึ้น GitHub):
-```cpp
-#define WIFI_SSID "Your_WiFi_SSID"
-#define WIFI_PASSWORD "Your_WiFi_Password"
-#define MQTT_USER "smartbin"      // ต้องตรงกับ MQTT_USERNAME ใน .env
-#define MQTT_PASS "CHANGE_ME"     // ต้องตรงกับ MQTT_PASSWORD ใน .env
+```bash
+cp .env.example .env     # แก้ MQTT_PASSWORD ก่อน
+docker compose up -d --build
+docker compose ps
 ```
 
-#### 3) ปรับแต่งการเชื่อมต่อใน `esp8266/config.h`
-เปิดไฟล์ `esp8266/config.h` แก้ไข IP ของเครื่อง Server:
-```cpp
-// IP Address ของเครื่องคอมพิวเตอร์ที่รัน Docker
-// (ดูได้จากคำสั่ง ipconfig ใน Command Prompt / PowerShell)
-#define MQTT_BROKER "192.168.1.100"
-#define MQTT_PORT 1883
+<details>
+<summary><b>ค่าใน <code>.env</code></b></summary>
 
-// รหัสประจำตัวถังขยะ
-#define BIN_ID "smartbin01"
+```ini
+MQTT_BROKER=mqtt
+MQTT_PORT=1883
+MQTT_USERNAME=smartbin
+MQTT_PASSWORD=CHANGE_ME          # ← เปลี่ยน
+MQTT_TOPIC=smartbin/+/data
+MQTT_CONFIG_TOPIC_PREFIX=smartbin
+MONGO_URL=mongodb://mongodb:27017
+MONGO_DB_NAME=smartbin_db
+MONGO_COLLECTION_NAME=smartbin_readings
+MONGO_THRESHOLD_COLLECTION_NAME=smartbin_thresholds
+KNOWN_BINS=smartbin01
+BIN_OFFLINE_THRESHOLD_SECONDS=30
+MQ_DANGER_DEFAULT=600
+FULL_DISTANCE_DEFAULT=4.0
 ```
 
-#### 4) ตั้งค่า Board และ Upload
-* เลือกบอร์ด: **Tools > Board > ESP8266 Boards > NodeMCU 1.0 (ESP-12E Module)**
-* เลือกพอร์ต: **Tools > Port > COM...** (เช็คจาก Device Manager เช่น Silicon Labs CP210x หรือ CH340)
-* กดปุ่ม **Upload (ลูกศรขวา ➔)** แล้วรอจนขึ้น `Done uploading`
+</details>
 
----
+<p align="center"><img src="docs/images/network.jpg" alt="Network Diagram" width="700"><br><sub>Network Diagram</sub></p>
 
-### 2.5 ข้อกำหนด MQTT Topics & Payloads
+### 2.4 คอมไพล์และอัปโหลดโค้ดลงบอร์ด ESP8266
 
-ระบบใช้ MQTT ในการสื่อสารแบบสองทิศทาง (Bi-directional Communication):
+1. **ติดตั้ง Library** ใน Arduino IDE (*Sketch → Include Library → Manage Libraries*)
+   `Adafruit SSD1306` · `Adafruit GFX Library` · `PubSubClient`
+   และ ESP8266 Board Package ผ่าน Board Manager URL:
+   `http://arduino.esp8266.com/stable/package_esp8266com_index.json`
+2. **ตั้งค่าข้อมูลลับ** — copy `esp8266/secrets.example.h` เป็น `secrets.h` (อยู่ใน `.gitignore`)
+   ```cpp
+   #define WIFI_SSID     "Your_WiFi_SSID"
+   #define WIFI_PASSWORD "Your_WiFi_Password"
+   #define MQTT_USER     "smartbin"     // = MQTT_USERNAME ใน .env
+   #define MQTT_PASS     "CHANGE_ME"    // = MQTT_PASSWORD ใน .env
+   ```
+3. **ตั้ง IP Server** ใน `esp8266/config.h`
+   ```cpp
+   #define MQTT_BROKER "192.168.1.100"   // IP เครื่องที่รัน Docker (ดูจาก ipconfig)
+   #define BIN_ID      "smartbin01"
+   ```
+4. **Upload** — Board: *NodeMCU 1.0 (ESP-12E Module)* · Port: *COM…* (CP210x / CH340) → กด Upload รอ `Done uploading`
 
-#### 1. Telemetry Data (บอร์ดส่งขึ้นเซิร์ฟเวอร์)
-* **Topic:** `smartbin/<BIN_ID>/data` (ตัวอย่าง: `smartbin/smartbin01/data`)
-* **Interval:** ทุกๆ ~300 ms (ตามรอบลูป `PUBLISH_INTERVAL_MS`)
-* **Payload JSON:**
+### 2.5 MQTT Topics & Payloads
+
+| Topic | ทิศทาง | Retain | หน้าที่ |
+| :--- | :---: | :---: | :--- |
+| `smartbin/<BIN_ID>/data` | บอร์ด → Server | – | ข้อมูลเซนเซอร์ทุก ~300 ms |
+| `smartbin/<BIN_ID>/config` | Server → บอร์ด | ✅ | เกณฑ์แจ้งเตือนใหม่ |
+| `smartbin/<BIN_ID>/command` | Server → บอร์ด | ❌ | คำสั่งครั้งเดียว เช่น Snooze |
+
+<details>
+<summary><b>ตัวอย่าง Payload</b></summary>
+
+**data**
 ```json
-{
-  "bin_id": "smartbin01",
-  "distance": 3.8,
-  "mq_value": 265,
-  "hc_full": true,
-  "mq_danger": false,
-  "snoozed": false,
-  "permanent_mute": false
-}
+{ "bin_id": "smartbin01", "distance": 3.8, "mq_value": 265,
+  "hc_full": true, "mq_danger": false, "snoozed": false, "permanent_mute": false }
 ```
 
-#### 2. Configuration Settings (เซิร์ฟเวอร์ส่งเกณฑ์ใหม่ให้บอร์ด)
-* **Topic:** `smartbin/<BIN_ID>/config` (ตัวอย่าง: `smartbin/smartbin01/config`)
-* **Flags:** `retain=True` (เพื่อให้บอร์ดที่เพิ่งเปิดขึ้นมาได้รับค่าล่าสุดทันที)
-* **Payload JSON:**
+**config**
 ```json
-{
-  "mq_danger": 650,
-  "full_distance": 5.0
-}
+{ "mq_danger": 650, "full_distance": 5.0 }
 ```
 
-#### 3. Command Actions (เซิร์ฟเวอร์ส่งคำสั่งควบคุมบอร์ด)
-* **Topic:** `smartbin/<BIN_ID>/command` (ตัวอย่าง: `smartbin/smartbin01/command`)
-* **Flags:** `retain=False` (คำสั่งทำงานครั้งเดียว ไม่ค้าง)
-* **Payload JSON:**
-  * ปิดเสียง 5 นาที (Snooze): `{"action": "snooze"}`
-  * ปิดเสียงถาวร (ไม่อยู่บ้าน): `{"action": "permanent_mute"}`
-  * เปิดเสียงเตือนคืนทันที: `{"action": "unsnooze"}`
+**command** — `{"action": "snooze"}` · `{"action": "permanent_mute"}` · `{"action": "unsnooze"}`
 
----
+</details>
 
-### 2.6 รายละเอียด REST API (Backend Webapp)
+### 2.6 REST API
 
-FastAPI ให้บริการ RESTful API บนพอร์ต `8081`:
+Base URL: `http://<IP>:8081`
 
-| Method | Endpoint | คำอธิบาย | ข้อมูลที่ส่ง / Body | ตัวอย่างผลลัพธ์ (Response) |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/config` | ดึงค่าคอนฟิกเริ่มต้นของระบบ | - | `{"known_bins": ["smartbin01"], "offline_threshold_seconds": 30}` |
-| `GET` | `/api/bins` | รายชื่อถังทั้งหมดที่รู้จัก | - | `["smartbin01"]` |
-| `GET` | `/api/bins/{bin_id}/latest` | ข้อมูลเซนเซอร์ล่าสุดของถัง | - | `{"bin_id": "smartbin01", "distance": 4.1, "mq_value": 310, "hc_full": false, "snoozed": false, "permanent_mute": false, "received_at": "..."}` |
-| `GET` | `/api/bins/{bin_id}/history` | ข้อมูลย้อนหลังเพื่อวาดกราฟ | Query: `limit=120` | Array ของ readings ย้อนหลัง เรียงจากใหม่ไปเก่า |
-| `GET` | `/api/bins/{bin_id}/threshold` | เกณฑ์แจ้งเตือนปัจจุบัน | - | `{"bin_id": "smartbin01", "mq_danger": 600, "full_distance": 4.0}` |
-| `POST` | `/api/bins/{bin_id}/threshold` | ปรับเกณฑ์แจ้งเตือนใหม่ | `{"mq_danger": 650, "full_distance": 5.0}` | `{"saved": true, "published_to_device": true, ...}` |
-| `POST` | `/api/bins/{bin_id}/snooze` | ปิดเสียงชั่วคราว 5 นาที | `{}` หรือ `{"action": "snooze"}` | `{"sent": true, "bin_id": "smartbin01", "action": "snooze"}` |
-| `POST` | `/api/bins/{bin_id}/mute_permanent` | ปิดเสียงถาวร (ไม่อยู่บ้าน) | - | `{"sent": true, "bin_id": "smartbin01", "action": "permanent_mute"}` |
-| `POST` | `/api/bins/{bin_id}/unsnooze` | ยกเลิกปิดเสียงและคืนเสียงทันที | - | `{"sent": true, "bin_id": "smartbin01", "action": "unsnooze"}` |
+| Method | Endpoint | คำอธิบาย |
+| :---: | :--- | :--- |
+| `GET` | `/api/config` | ค่า config ของระบบ (รายชื่อถัง, เวลา offline) |
+| `GET` | `/api/bins` | รายชื่อถังทั้งหมด |
+| `GET` | `/api/bins/{bin_id}/latest` | ข้อมูลเซนเซอร์ล่าสุด |
+| `GET` | `/api/bins/{bin_id}/history?limit=120` | ข้อมูลย้อนหลัง (ใหม่ → เก่า) |
+| `GET` | `/api/bins/{bin_id}/threshold` | เกณฑ์ปัจจุบัน |
+| `POST` | `/api/bins/{bin_id}/threshold` | ตั้งเกณฑ์ใหม่ `{"mq_danger": 650, "full_distance": 5.0}` |
+| `POST` | `/api/bins/{bin_id}/snooze` | ปิดเสียง 5 นาที |
+| `POST` | `/api/bins/{bin_id}/mute_permanent` | ปิดเสียงถาวร (Away) |
+| `POST` | `/api/bins/{bin_id}/unsnooze` | เปิดเสียงคืน |
 
----
+<details>
+<summary><b>ตัวอย่าง Response</b></summary>
 
-### 2.7 โครงสร้างฐานข้อมูล (MongoDB Schema)
+```jsonc
+// GET /api/bins/smartbin01/latest
+{ "bin_id": "smartbin01", "distance": 4.1, "mq_value": 310, "hc_full": false,
+  "snoozed": false, "permanent_mute": false, "received_at": "..." }
 
-ฐานข้อมูลชื่อ: `smartbin_db` ประกอบด้วย 2 คอลเลกชันหลัก:
+// POST /api/bins/smartbin01/threshold
+{ "saved": true, "published_to_device": true, ... }
 
-#### 1. คอลเลกชัน `smartbin_readings` (เก็บข้อมูลเซนเซอร์ทุกรอบ)
-```javascript
-{
-  "_id": ObjectId("6ab8c8028c03bd97a117a2b2"),
-  "bin_id": "smartbin01",
-  "distance": 3.8,               // Double (cm)
-  "mq_value": 265,               // Int (0-1023)
-  "hc_full": true,               // Boolean
-  "mq_danger": false,            // Boolean
-  "snoozed": false,              // Boolean (true เมื่อเสียงเงียบอยู่)
-  "permanent_mute": false,       // Boolean (true เมื่ออยู่ในโหมดไม่อยู่บ้าน)
-  "received_at": ISODate("2026-09-27T08:52:15.000Z") // วันเวลาที่บันทึก
-}
+// POST /api/bins/smartbin01/snooze
+{ "sent": true, "bin_id": "smartbin01", "action": "snooze" }
 ```
-* **Indexes:** `[("bin_id", 1), ("received_at", -1)]` เพื่อเพิ่มความเร็วในการ Query ประวัติย้อนหลัง
 
-#### 2. คอลเลกชัน `smartbin_thresholds` (เก็บเกณฑ์แจ้งเตือนล่าสุด)
-```javascript
-{
-  "_id": ObjectId("..."),
-  "bin_id": "smartbin01",
-  "mq_danger": 600,
-  "full_distance": 4.0,
-  "updated_at": ISODate("2026-09-27T07:15:00.000Z")
-}
+รายละเอียดเต็มอยู่ใน [docs/api-design.md](docs/api-design.md)
+
+</details>
+
+### 2.7 MongoDB Schema
+
+Database: `smartbin_db`
+
+<table>
+<tr><th><code>smartbin_readings</code> — ข้อมูลเซนเซอร์ทุกรอบ</th><th><code>smartbin_thresholds</code> — เกณฑ์ล่าสุดของแต่ละถัง</th></tr>
+<tr valign="top"><td>
+
+| Field | Type |
+| :--- | :--- |
+| `_id` | ObjectId |
+| `bin_id` | String |
+| `distance` | Double (cm) |
+| `mq_value` | Int (0–1023) |
+| `hc_full` | Boolean |
+| `mq_danger` | Boolean |
+| `snoozed` | Boolean |
+| `permanent_mute` | Boolean |
+| `received_at` | Date |
+
+Index: `{bin_id: 1, received_at: -1}`
+
+</td><td>
+
+| Field | Type |
+| :--- | :--- |
+| `_id` | ObjectId |
+| `bin_id` | String |
+| `mq_danger` | Number |
+| `full_distance` | Number |
+| `updated_at` | Date |
+
+Index: `bin_id` (unique)
+
+</td></tr>
+</table>
+
+### 2.8 แก้ปัญหาที่พบบ่อย (Troubleshooting)
+
+<details>
+<summary><b>บอร์ดต่อ WiFi ไม่ได้</b></summary>
+
+- ESP8266 รองรับเฉพาะ **2.4 GHz** (ไม่รองรับ 5 GHz)
+- เช็ก `WIFI_SSID` / `WIFI_PASSWORD` ใน `esp8266/secrets.h`
+
+</details>
+
+<details>
+<summary><b>ต่อ WiFi ได้ แต่ขึ้น <code>MQTT Connect Failed, rc=-2</code></b></summary>
+
+- `rc=-2` = ต่อไปที่ IP ของ broker ไม่ได้
+- `MQTT_BROKER` ใน `config.h` ต้องเป็น IP จริงของเครื่อง (เช่น `192.168.x.x`) ห้ามใช้ `localhost` หรือ `mqtt`
+- เช็กว่า Windows Firewall ไม่ได้บล็อกพอร์ต `1883`
+
+</details>
+
+<details>
+<summary><b>ขึ้น <code>rc=4</code> หรือ <code>rc=5</code> (login ไม่ผ่าน)</b></summary>
+
+- `MQTT_USER` / `MQTT_PASS` ใน `secrets.h` ต้องตรงกับ `MQTT_USERNAME` / `MQTT_PASSWORD` ใน `.env`
+- ถ้าแก้ `.env` แล้ว ให้สั่ง `docker compose up -d` ใหม่ เพื่อสร้างไฟล์ password ใหม่
+
+</details>
+
+<details>
+<summary><b>Dashboard ขึ้น "ออฟไลน์" ตลอด</b></summary>
+
+```bash
+docker logs -f smart_bin-collector-1
 ```
-* **Indexes:** `bin_id` (Unique Index)
+ถ้าเจอ `[VALIDATION] ข้อมูลไม่ผ่านการตรวจสอบ` ให้ดูว่าฟิลด์ไหนอยู่นอกช่วงที่กำหนด
+
+</details>
+
+<details>
+<summary><b>กดปิดเสียงบนเว็บแล้ว บอร์ดไม่เงียบ</b></summary>
+
+- เช็กว่า upload [esp8266.ino](esp8266/esp8266.ino) เวอร์ชันล่าสุดลงบอร์ดแล้ว
+- เปิด Serial Monitor (115200 baud) ดูว่าบอร์ดได้รับข้อความจาก `smartbin/smartbin01/command` หรือไม่
+
+</details>
 
 ---
 
-### 2.8 การแก้ไขปัญหาที่พบบ่อย (Troubleshooting)
+## 🧪 ผลการทดสอบ
 
-#### 1. บอร์ด ESP8266 เชื่อมต่อ WiFi ไม่ได้
-* ตรวจสอบว่า WiFi ที่ใช้งานเป็นย่านความถี่ **2.4 GHz** เท่านั้น (ESP8266 ไม่รองรับ WiFi 5 GHz)
-* ตรวจสอบ `WIFI_SSID` และ `WIFI_PASSWORD` ใน `esp8266/secrets.h` ว่าถูกต้องครบถ้วน
+| Test | Requirement | ทดสอบอะไร | ผล |
+| :---: | :---: | :--- | :---: |
+| T01 | FR-01 | HC-SR04 อ่านระยะได้ถูกต้อง | ✅ |
+| T02 | FR-02 | MQ-136 เปลี่ยนค่าตามความเข้มข้นก๊าซ | ✅ |
+| T03 | FR-05 | LED เปลี่ยนสีตามเกณฑ์ | ✅ |
+| T04 | FR-07 | Buzzer ดังเมื่อเต็มหรือมีกลิ่น | ✅ |
+| T05 | FR-08 | MQTT Broker ได้รับ JSON ครบทุกรอบ | ✅ |
+| T06 | FR-09 | บันทึกลง MongoDB สำเร็จ | ✅ |
+| T07 | FR-10 | Dashboard แสดงข้อมูลล่าสุดแบบ Real-time | ✅ |
+| T08 | FR-12 | บอร์ดรับเกณฑ์ใหม่และอัปเดตทันที | ✅ |
+| T09 | FR-15 | Snooze แล้วเสียงหยุด 5 นาที ไฟแดงยังเตือน | ✅ |
+| T10 | FR-17 | คำนวณและแสดง ETA ได้ถูกต้อง | ✅ |
 
-#### 2. บอร์ดเชื่อมต่อ WiFi ได้ แต่ขึ้น "MQTT Connect Failed, rc=-2"
-* ค่า `rc=-2` หมายถึงไม่สามารถเชื่อมต่อไปยัง IP ของ MQTT Broker ได้
-* ตรวจสอบว่าใน `esp8266/config.h` ตั้งค่า `MQTT_BROKER` เป็น IP จริงของเครื่อง PC (เช่น `192.168.x.x`) ห้ามตั้งเป็น `localhost` หรือ `mqtt`
-* ตรวจสอบว่า Windows Defender Firewall ไม่ได้บล็อกพอร์ต `1883`
+รายงานฉบับเต็ม → [test/test_report.md](test/test_report.md)
 
-#### 3. หน้าเว็บขึ้นสถานะบอร์ด "ออฟไลน์" ตลอดเวลา
-* ตรวจสอบในคอนเทนเนอร์ `smart_bin-collector-1` ผ่านคำสั่ง:
-  ```bash
-  docker logs -f smart_bin-collector-1
-  ```
-  หากขึ้น `[VALIDATION] ข้อมูลไม่ผ่านการตรวจสอบ` ให้ดูสาเหตุว่าฟิลด์ตัวเลขใดอยู่นอกช่วงที่กำหนด
-
-#### 4. สั่งกดปิดเสียงบนหน้าเว็บแล้ว บอร์ดจริงไม่เงียบ
-* ตรวจสอบว่าได้นำโค้ดใน [esp8266.ino](file:///C:/Users/ASUS/Downloads/smart_bin_ready/smart_bin/esp8266/esp8266.ino) ล่าสุดไปกด Upload ลงตัวบอร์ดหรือยัง
-* ตรวจสอบ Serial Monitor ใน Arduino IDE (Baud rate 115200) ว่าบอร์ดได้รับข้อความจาก topic `smartbin/smartbin01/command` หรือไม่
-
----
-
-
+<details>
+<summary><b>Use Case Diagram</b></summary>
+<p align="center"><img src="docs/images/use-case.jpg" alt="Use Case Diagram" width="600"></p>
+</details>
