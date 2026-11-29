@@ -61,7 +61,7 @@ flowchart LR
         MQ["MQ-136<br/>(วัดกลิ่น)"] --> ESP
         ESP --> LED["LED 3 สี"]
         ESP --> BUZ["Buzzer"]
-        ESP --> OLED["OLED 0.96&quot;"]
+        ESP --> OLED["OLED 0.96 inch"]
     end
     subgraph Server["Docker Compose (Server)"]
         MOSQ["Mosquitto<br/>:1883"]
@@ -72,9 +72,12 @@ flowchart LR
     UI["🌐 Web Browser<br/>(PC / มือถือ)"]
 
     ESP -- "publish data" --> MOSQ
-    MOSQ -- "subscribe" --> COL --> MDB
-    MDB --> WEB -- "REST API" --> UI
-    WEB -- "config / command" --> MOSQ -- "ส่งกลับบอร์ด" --> ESP
+    MOSQ -- "subscribe" --> COL
+    COL --> MDB
+    MDB --> WEB
+    WEB -- "REST API" --> UI
+    WEB -- "config / command" --> MOSQ
+    MOSQ -- "ส่งกลับบอร์ด" --> ESP
 ```
 
 ---
