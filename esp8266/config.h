@@ -7,10 +7,10 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-// ----- ตั้งค่า WiFi -----
-// TODO: แก้ชื่อ WiFi และรหัสผ่านให้ตรงกับวงที่บอร์ดตัวนี้จะเชื่อมต่อจริง
-#define WIFI_SSID "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+// ----- ข้อมูลลับ (WiFi / MQTT login) -----
+// เก็บแยกไว้ใน secrets.h ซึ่งไม่ถูก commit ขึ้น git
+// ครั้งแรกให้ copy secrets.example.h เป็น secrets.h แล้วแก้ค่าในนั้น
+#include "secrets.h"
 
 // ----- ตั้งค่า MQTT broker -----
 // TODO: ต้องเปลี่ยนเป็น IP ของเครื่อง PC ที่รัน "docker compose up" จริง

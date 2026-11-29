@@ -47,6 +47,8 @@ BIN_OFFLINE_THRESHOLD_SECONDS = int(os.environ.get("BIN_OFFLINE_THRESHOLD_SECOND
 
 MQTT_BROKER = os.environ.get("MQTT_BROKER") or "host.docker.internal"
 MQTT_PORT = int(os.environ.get("MQTT_PORT") or "1883")
+MQTT_USERNAME = os.environ.get("MQTT_USERNAME") or None
+MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD") or None
 MQTT_CONFIG_TOPIC_PREFIX = os.environ.get("MQTT_CONFIG_TOPIC_PREFIX") or "smartbin"
 
 MQ_DANGER_DEFAULT = int(os.environ.get("MQ_DANGER_DEFAULT") or "600")
@@ -82,6 +84,8 @@ thresholds_collection.create_index("bin_id", unique=True)
 # ตอนมีคนกดบันทึกค่าจริงๆ แทน เพราะ endpoint ไม่ควรรอ broker เป็นนาที
 # ===================================================================
 mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+if MQTT_USERNAME:
+    mqtt_client.username_pw_set(MQTT_USERNAME, MQTT_PASSWORD)
 
 try:
     mqtt_client.connect(MQTT_BROKER, MQTT_PORT)

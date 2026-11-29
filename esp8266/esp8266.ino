@@ -119,7 +119,7 @@ void connectToMqttBroker() {
 
     // ใช้ BIN_ID เป็นชื่อ client เพื่อไม่ให้ชนกับถังอื่นที่ต่อเข้า
     // broker เดียวกัน (ถ้าชื่อ client ซ้ำกัน broker จะเตะตัวเก่าออก)
-    if (mqttClient.connect(BIN_ID)) {
+    if (mqttClient.connect(BIN_ID, MQTT_USER, MQTT_PASS)) {
       Serial.println("MQTT Connected");
 
       // subscribe topic config/command ทุกครั้งที่ (re)connect เพราะ broker
