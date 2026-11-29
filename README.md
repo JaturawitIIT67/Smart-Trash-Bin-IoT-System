@@ -54,32 +54,6 @@
 
 <p align="center"><img src="docs/architecture.png" alt="System Architecture" width="850"></p>
 
-```mermaid
-flowchart LR
-    subgraph Hardware["อุปกรณ์ (ESP8266)"]
-        HC["HC-SR04<br/>(วัดระยะ)"] --> ESP["ESP8266 NodeMCU"]
-        MQ["MQ-136<br/>(วัดกลิ่น)"] --> ESP
-        ESP --> LED["LED 3 สี"]
-        ESP --> BUZ["Buzzer"]
-        ESP --> OLED["OLED 0.96 inch"]
-    end
-    subgraph Server["Docker Compose (Server)"]
-        MOSQ["Mosquitto<br/>:1883"]
-        COL["Python Collector"]
-        MDB[("MongoDB 7")]
-        WEB["FastAPI + Dashboard<br/>:8081"]
-    end
-    UI["🌐 Web Browser<br/>(PC / มือถือ)"]
-
-    ESP -- "publish data" --> MOSQ
-    MOSQ -- "subscribe" --> COL
-    COL --> MDB
-    MDB --> WEB
-    WEB -- "REST API" --> UI
-    WEB -- "config / command" --> MOSQ
-    MOSQ -- "ส่งกลับบอร์ด" --> ESP
-```
-
 ---
 
 ## 🚀 เริ่มใช้งานเร็ว (Quick Start)
