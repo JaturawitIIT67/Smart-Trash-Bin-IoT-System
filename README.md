@@ -29,7 +29,7 @@
 
 ถังขยะที่ **วัดระดับขยะด้วย Ultrasonic (HC-SR04)** และ **ดมกลิ่นด้วย MQ-136** แล้วเตือนทั้งที่ตัวถัง (LED · OLED · Buzzer) และบนเว็บ ผู้ใช้ดูสถานะทุกถังในบ้านผ่านผังบ้าน ปรับเกณฑ์แจ้งเตือน และสั่งปิดเสียงได้จากระยะไกล
 
-| | ฟีเจอร์ | รายละเอียด |
+| ไอคอน | ฟีเจอร์ | รายละเอียด |
 | :---: | :--- | :--- |
 | 📏 | **วัดระดับขยะ** | คำนวณ % ความจุจากระยะ และเตือนเมื่อถังใกล้เต็ม |
 | 👃 | **ตรวจจับกลิ่น** | อ่านค่าก๊าซจาก MQ-136 และเตือนเมื่อเกินเกณฑ์ |
@@ -53,29 +53,6 @@
 ### 🧭 สถาปัตยกรรมระบบ
 
 <p align="center"><img src="docs/architecture.png" alt="System Architecture" width="850"></p>
-
-```mermaid
-flowchart LR
-    subgraph Hardware["อุปกรณ์ (ESP8266)"]
-        HC["HC-SR04<br/>(วัดระยะ)"] --> ESP["ESP8266 NodeMCU"]
-        MQ["MQ-136<br/>(วัดกลิ่น)"] --> ESP
-        ESP --> LED["LED 3 สี"]
-        ESP --> BUZ["Buzzer"]
-        ESP --> OLED["OLED 0.96&quot;"]
-    end
-    subgraph Server["Docker Compose (Server)"]
-        MOSQ["Mosquitto<br/>:1883"]
-        COL["Python Collector"]
-        MDB[("MongoDB 7")]
-        WEB["FastAPI + Dashboard<br/>:8081"]
-    end
-    UI["🌐 Web Browser<br/>(PC / มือถือ)"]
-
-    ESP -- "publish data" --> MOSQ
-    MOSQ -- "subscribe" --> COL --> MDB
-    MDB --> WEB -- "REST API" --> UI
-    WEB -- "config / command" --> MOSQ -- "ส่งกลับบอร์ด" --> ESP
-```
 
 ---
 
