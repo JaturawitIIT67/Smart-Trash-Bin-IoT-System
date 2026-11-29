@@ -120,7 +120,7 @@
 - [x] **Actuators:** LED 3 สี, Buzzer และ OLED แสดงผลตรงตามสถานะ
 - [x] **Firmware:** ESP8266 เชื่อมต่อ Wi-Fi และ MQTT อัตโนมัติ มีระบบ Auto-Reconnect
 - [x] **MQTT Broker:** Mosquitto บริการรับ-ส่งข้อความสองทิศทางได้สมบูรณ์
-- [x] **Data Collector:** คัดกรองและ Validate ชนิดข้อมูลและช่วงค่าได้ 100%
+- [x] **Data Collector:** คัดกรองและ Validate ชนิดข้อมูลและช่วงค่าก่อนบันทึก
 - [x] **Database:** MongoDB บันทึกข้อมูลและทำ Compound Index พร้อมใช้งาน
 - [x] **Web API:** FastAPI ให้บริการ RESTful API ครบทุก Endpoint ตอบสนองรวดเร็ว
 - [x] **Web Dashboard:** Interactive Floorplan, กราฟแนวโน้ม, และระบบควบคุมเสียงทำงานสมบูรณ์
